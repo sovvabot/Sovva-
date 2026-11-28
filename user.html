@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Sovva (Для админов) — Профиль пользователя</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #57606a;
+      --border: #d0d7de;
+      --input-bg: #ffffff;
+      --btn-bg: #111827;
+      --btn-text: #ffffff;
+      --danger: #cf222e;
+      --ok: #1a7f37;
+      --warn: #9a6700;
+      --badge-bg: #eef2f6;
+      --backdrop: rgba(0, 0, 0, 0.5);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0d1117;
+        --card: #161b22;
+        --text: #f0f6fc;
+        --muted: #8b949e;
+        --border: #30363d;
+        --input-bg: #0d1117;
+        --btn-bg: #f0f6fc;
+        --btn-text: #0d1117;
+        --danger: #f85149;
+        --ok: #3fb950;
+        --warn: #d29922;
+        --badge-bg: #21262d;
+        --backdrop: rgba(0, 0, 0, 0.7);
+      }
+    }
+    * { box-sizing: border-box; }
+    body, input, textarea, select, button {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    body {
+      margin: 0;
+      padding: 16px;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .container {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .topbar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .profile-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .avatar {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--badge-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .badge.ok { color: var(--ok); border-color: var(--ok); }
+    .badge.warn { color: var(--warn); border-color: var(--warn); }
+    .badge.danger { color: var(--danger); border-color: var(--danger); }
+
+    .section-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .muted {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 14px;
+    }
+    .textarea {
+      min-height: 80px;
+      resize: vertical;
+    }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .restrictions-box {
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .btn {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-primary { background: var(--btn-bg); color: var(--btn-text); border-color: var(--btn-bg); }
+    .btn-secondary { background: transparent; color: var(--text); }
+    .btn-ok { background: transparent; color: var(--ok); border-color: var(--ok); }
+    .btn-danger { background: transparent; color: var(--danger); border-color: var(--danger); }
+    .actions-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .msg-err { color: var(--danger); font-size: 13px; min-height: 18px; }
+    .msg-ok { color: var(--ok); font-size: 13px; min-height: 18px; }
+    .sub-card {
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .media-preview {
+      width: 100%;
+      max-height: 240px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .hidden { display: none !important; }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: var(--backdrop);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="actions-row">
+        <a href="./feed.html" class="btn btn-secondary">← В ленту</a>
+        <a href="./profile.html" class="btn btn-secondary">Мой профиль</a>
+      </div>
+      <span id="staffRoleBadge" class="badge">Сотрудник</span>
+    </header>
+
+    <!-- Карточка выбранного пользователя -->
+    <section class="card">
+      <div class="profile-head">
+        <img id="targetAvatar" class="avatar" src="" alt="" style="display:none;" />
+        <div id="targetAvatarFallback" class="avatar">U</div>
+        <div style="min-width:0;">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <h1 id="targetName" style="margin:0; font-size:19px;">Загрузка...</h1>
+            <span id="targetStatusBadge" class="badge">Проверка</span>
+          </div>
+          <div id="targetMeta" class="muted" style="margin-top:4px;"></div>
+        </div>
+      </div>
+
+      <div id="activeSanctionBox" class="restrictions-box">
+        <strong>Текущее состояние ограничений:</strong>
+        <div id="sanctionSummaryText" class="muted">Нет активных страйков или блокировок.</div>
+      </div>
+
+      <div class="actions-row">
+        <button id="clearSanctionsBtn" class="btn btn-ok" type="button">Снять активные ограничения / разблокировать</button>
+      </div>
+    </section>
+
+    <!-- Выдача страйков и блокировок (строго с обязательной причиной) -->
+    <section class="card">
+      <h2 class="section-title">Выдать предупреждение, страйк или блокировку</h2>
+      <p class="muted" style="margin:0;">
+        Поле <strong>«Причина»</strong> обязательно для заполнения — без причины выдать страйк или заблокировать аккаунт нельзя.
+      </p>
+
+      <label class="muted" for="sanctionTypeSelect">Тип санкции:</label>
+      <select id="sanctionTypeSelect" class="select">
+        <option value="first_warning">Первое предупреждение (обычно 2 дня)</option>
+        <option value="first_strike">Первый страйк (до 7 дней, обычно 7 дней)</option>
+        <option value="ban_notice">Уведомление о блокировке аккаунта (14 дней или 30 дней для отдельных регионов)</option>
+        <option value="account_ban">Аккаунт заблокирован (навсегда, доступна апелляция)</option>
+      </select>
+
+      <!-- Опции для «Первого предупреждения» -->
+      <div id="optsFirstWarning" class="restrictions-box">
+        <div>По умолчанию ограничений нет. Если отмечен массовый запрещённый контент — выкладывание видео блокируется на 2 дня. Просмотр публикаций, комментарии и ЛС при этом не запрещены.</div>
+        <label class="checkbox-row">
+          <input id="massProhibitedCheckbox" type="checkbox" />
+          <span>Массовый запрещённый контент (заблокировать выкладывание видео на 2 дня)</span>
+        </label>
+      </div>
+
+      <!-- Опции для «Первого страйка» -->
+      <div id="optsFirstStrike" class="restrictions-box hidden">
+        <label for="firstStrikeDaysSelect">Длительность страйка и запрета выкладывать видео (до 7 дней):</label>
+        <select id="firstStrikeDaysSelect" class="select">
+          <option value="7" selected>7 дней (стандарт)</option>
+          <option value="5">5 дней</option>
+          <option value="3">3 дня</option>
+          <option value="2">2 дня</option>
+          <option value="1">1 день</option>
+        </select>
+        <div>• Выкладывание видео запрещено до конца страйка</div>
+        <div>• Комментарии заблокированы на 3 дня (читать комментарии можно)</div>
+        <div>• ЛС заблокированы на 1 день (нельзя отправлять и читать сообщения отправителя)</div>
+      </div>
+
+      <!-- Опции для «Уведомления о блокировке аккаунта» -->
+      <div id="optsBanNotice" class="restrictions-box hidden">
+        <label for="banNoticeDaysSelect">Длительность страйка и запрета публикаций:</label>
+        <select id="banNoticeDaysSelect" class="select">
+          <option value="14" selected>14 дней (стандарт)</option>
+          <option value="30">30 дней (для отдельных регионов)</option>
+        </select>
+        <div>• Публикация контента запрещена до конца срока</div>
+        <div>• Комментарии заблокированы на 7 дней</div>
+        <div>• ЛС заблокированы на 14 дней</div>
+      </div>
+
+      <!-- Опции для «Аккаунт заблокирован» -->
+      <div id="optsAccountBan" class="restrictions-box hidden">
+        <div>• Аккаунт блокируется навсегда</div>
+        <div>• Пользователь может подать апелляцию; если апелляцию одобрят — аккаунт будет разблокирован</div>
+      </div>
+
+      <textarea id="sanctionReasonInput" class="textarea" placeholder="Обязательная причина выдачи предупреждения / страйка / блокировки..."></textarea>
+
+      <div id="sanctionErr" class="msg-err"></div>
+      <div id="sanctionOk" class="msg-ok"></div>
+
+      <button id="applySanctionBtn" class="btn btn-danger" type="button">Применить санкцию</button>
+    </section>
+
+    <!-- Публикации и видео пользователя -->
+    <section class="card">
+      <h2 class="section-title">Публикации и видео пользователя (<span id="userPostsCount">0</span>)</h2>
+      <div id="userPostsList" style="display:flex; flex-direction:column; gap:10px;">
+        <div class="muted">Загрузка публикаций...</div>
+      </div>
+    </section>
+
+    <!-- Апелляции пользователя -->
+    <section class="card">
+      <h2 class="section-title">Апелляции пользователя (<span id="userAppealsCount">0</span>)</h2>
+      <div id="userAppealsList" style="display:flex; flex-direction:column; gap:10px;">
+        <div class="muted">Загрузка апелляций...</div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Модальное окно обязательной причины для блокировки публикации / отклонения апелляции -->
+  <div id="reasonModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h3 id="modalTitle" style="margin:0; font-size:16px;">Укажите причину</h3>
+      <p id="modalDesc" class="muted" style="margin:0;">Без причины действие выполнено не будет.</p>
+      <textarea id="modalReasonInput" class="textarea" placeholder="Причина обязательна..."></textarea>
+      <div id="modalErr" class="msg-err"></div>
+      <div class="actions-row" style="justify-content:flex-end;">
+        <button id="modalCancelBtn" class="btn btn-secondary" type="button">Отмена</button>
+        <button id="modalConfirmBtn" class="btn btn-danger" type="button">Подтвердить</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    import {
+      getDatabase,
+      ref,
+      get,
+      update,
+      onValue,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCzok_zQsToh-OzGUBCK4Omx8IELOU9CC4",
+      authDomain: "sovva-e2c64.firebaseapp.com",
+      databaseURL: "https://sovva-e2c64-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "sovva-e2c64",
+      storageBucket: "sovva-e2c64.firebasestorage.app",
+      messagingSenderId: "71366651741",
+      appId: "1:71366651741:web:7d26107a41f0291f1f82b4"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    const OWNER_EMAIL = "dundanqwerty@gmail.com";
+    const ADMIN_EMAIL = "dundandanlimon@gmail.com";
+    const DAY_MS = 24 * 60 * 60 * 1000;
+
+    const params = new URLSearchParams(window.location.search);
+    const targetUid = params.get("uid") || "";
+
+    const staffRoleBadge = document.getElementById("staffRoleBadge");
+    const targetAvatar = document.getElementById("targetAvatar");
+    const targetAvatarFallback = document.getElementById("targetAvatarFallback");
+    const targetName = document.getElementById("targetName");
+    const targetStatusBadge = document.getElementById("targetStatusBadge");
+    const targetMeta = document.getElementById("targetMeta");
+    const sanctionSummaryText = document.getElementById("sanctionSummaryText");
+    const clearSanctionsBtn = document.getElementById("clearSanctionsBtn");
+
+    const sanctionTypeSelect = document.getElementById("sanctionTypeSelect");
+    const optsFirstWarning = document.getElementById("optsFirstWarning");
+    const optsFirstStrike = document.getElementById("optsFirstStrike");
+    const optsBanNotice = document.getElementById("optsBanNotice");
+    const optsAccountBan = document.getElementById("optsAccountBan");
+    const massProhibitedCheckbox = document.getElementById("massProhibitedCheckbox");
+    const firstStrikeDaysSelect = document.getElementById("firstStrikeDaysSelect");
+    const banNoticeDaysSelect = document.getElementById("banNoticeDaysSelect");
+    const sanctionReasonInput = document.getElementById("sanctionReasonInput");
+    const sanctionErr = document.getElementById("sanctionErr");
+    const sanctionOk = document.getElementById("sanctionOk");
+    const applySanctionBtn = document.getElementById("applySanctionBtn");
+
+    const userPostsCount = document.getElementById("userPostsCount");
+    const userPostsList = document.getElementById("userPostsList");
+    const userAppealsCount = document.getElementById("userAppealsCount");
+    const userAppealsList = document.getElementById("userAppealsList");
+
+    const modalBackdrop = document.getElementById("reasonModalBackdrop");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalDesc = document.getElementById("modalDesc");
+    const modalReasonInput = document.getElementById("modalReasonInput");
+    const modalErr = document.getElementById("modalErr");
+    const modalCancelBtn = document.getElementById("modalCancelBtn");
+    const modalConfirmBtn = document.getElementById("modalConfirmBtn");
+
+    let staffUser = null;
+    let pendingModalAction = null;
+    let postsArr = [];
+    let videosArr = [];
+
+    function resolveStaffRole(email) {
+      const normalized = (email || "").trim().toLowerCase();
+      if (normalized === OWNER_EMAIL) return "owner";
+      if (normalized === ADMIN_EMAIL) return "admin";
+      return null;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function updateSanctionOptionsVisibility() {
+      const t = sanctionTypeSelect.value;
+      optsFirstWarning.classList.toggle("hidden", t !== "first_warning");
+      optsFirstStrike.classList.toggle("hidden", t !== "first_strike");
+      optsBanNotice.classList.toggle("hidden", t !== "ban_notice");
+      optsAccountBan.classList.toggle("hidden", t !== "account_ban");
+    }
+
+    sanctionTypeSelect.addEventListener("change", updateSanctionOptionsVisibility);
+    updateSanctionOptionsVisibility();
+
+    function openReasonModal({ title, desc, onConfirm }) {
+      modalTitle.textContent = title;
+      modalDesc.textContent = desc;
+      modalReasonInput.value = "";
+      modalErr.textContent = "";
+      pendingModalAction = onConfirm;
+      modalBackdrop.classList.add("open");
+      modalReasonInput.focus();
+    }
+
+    function closeReasonModal() {
+      modalBackdrop.classList.remove("open");
+      pendingModalAction = null;
+    }
+
+    modalCancelBtn.addEventListener("click", closeReasonModal);
+    modalConfirmBtn.addEventListener("click", async () => {
+      const reason = modalReasonInput.value.trim();
+      if (!reason) {
+        modalErr.textContent = "Причина обязательна — без неё действие не выполнится.";
+        return;
+      }
+      if (pendingModalAction) {
+        await pendingModalAction(reason);
+      }
+      closeReasonModal();
+    });
+
+    function buildSanctionPayload(type, reason, adminUid) {
+      const now = Date.now();
+      const base = {
+        type,
+        reason,
+        issuedBy: adminUid,
+        issuedAt: now
+      };
+
+      if (type === "first_warning") {
+        const massProhibited = Boolean(massProhibitedCheckbox.checked);
+        const strikeDays = 2;
+        return {
+          isBanned: false,
+          sanction: {
+            ...base,
+            label: "Первое предупреждение",
+            durationDays: strikeDays,
+            expiresAt: now + strikeDays * DAY_MS,
+            massProhibited,
+            restrictions: {
+              canViewPosts: true,
+              canComment: true,
+              commentBlockedUntil: 0,
+              commentReadOnly: false,
+              canUploadVideo: !massProhibited,
+              videoBlockedUntil: massProhibited ? now + strikeDays * DAY_MS : 0,
+              canPublish: true,
+              publishBlockedUntil: 0,
+              canUseDm: true,
+              dmBlockedUntil: 0,
+              dmBlockReadAndSendForSender: false,
+              permanentBan: false,
+              appealAllowed: false
+            }
+          }
+        };
+      }
+
+      if (type === "first_strike") {
+        const strikeDays = Number(firstStrikeDaysSelect.value) || 7;
+        return {
+          isBanned: false,
+          sanction: {
+            ...base,
+            label: "Первый страйк",
+            durationDays: strikeDays,
+            expiresAt: now + strikeDays * DAY_MS,
+            restrictions: {
+              canViewPosts: true,
+              canComment: false,
+              commentBlockedUntil: now + 3 * DAY_MS,
+              commentReadOnly: true,
+              canUploadVideo: false,
+              videoBlockedUntil: now + strikeDays * DAY_MS,
+              canPublish: false,
+              publishBlockedUntil: now + strikeDays * DAY_MS,
+              canUseDm: false,
+              dmBlockedUntil: now + 1 * DAY_MS,
+              dmBlockReadAndSendForSender: true,
+              permanentBan: false,
+              appealAllowed: false
+            }
+          }
+        };
+      }
+
+            if (type === "ban_notice") {
+        const noticeDays = Number(banNoticeDaysSelect.value) || 14;
+        return {
+          isBanned: false,
+          sanction: {
+            ...base,
+            label: "Уведомление о блокировке аккаунта",
+            durationDays: noticeDays,
+            expiresAt: now + noticeDays * DAY_MS,
+            restrictions: {
+              canViewPosts: true,
+              canComment: false,
+              commentBlockedUntil: now + 7 * DAY_MS,
+              commentReadOnly: true,
+              canUploadVideo: false,
+              videoBlockedUntil: now + noticeDays * DAY_MS,
+              canPublish: false,
+              publishBlockedUntil: now + noticeDays * DAY_MS,
+              canUseDm: false,
+              dmBlockedUntil: now + 14 * DAY_MS,
+              dmBlockReadAndSendForSender: true,
+              permanentBan: false,
+              appealAllowed: false
+            }
+          }
+        };
+      }
+
+      // account_ban — блокировка аккаунта навсегда с возможностью подачи апелляции
+      return {
+        isBanned: true,
+        sanction: {
+          ...base,
+          label: "Аккаунт заблокирован",
+          durationDays: null,
+          expiresAt: null,
+          restrictions: {
+            canViewPosts: false,
+            canComment: false,
+            canUploadVideo: false,
+            canPublish: false,
+            canUseDm: false,
+            permanentBan: true,
+            appealAllowed: true
+          }
+        }
+      };
+    }
+
+    function renderTargetProfile(profile) {
+      if (!profile) {
+        targetName.textContent = "Профиль не найден";
+        targetMeta.textContent = `UID: ${targetUid}`;
+        return;
+      }
+
+      const fullName = `${profile.firstName || "Пользователь"} ${profile.lastName || ""}`.trim();
+      targetName.textContent = fullName;
+      targetMeta.textContent = `UID: ${targetUid} • Роль: ${profile.role || "user"}${profile.email ? " • " + profile.email : ""}`;
+
+      if (profile.photo) {
+        targetAvatar.src = profile.photo;
+        targetAvatar.style.display = "block";
+        targetAvatarFallback.style.display = "none";
+      } else {
+        targetAvatar.style.display = "none";
+        targetAvatarFallback.style.display = "flex";
+        targetAvatarFallback.textContent = fullName.charAt(0).toUpperCase() || "U";
+      }
+
+      const s = profile.sanction;
+      if (profile.isBanned || s?.type === "account_ban") {
+        targetStatusBadge.className = "badge danger";
+        targetStatusBadge.textContent = "Аккаунт заблокирован";
+        sanctionSummaryText.innerHTML = `
+          <div><strong>Тип:</strong> Аккаунт заблокирован (навсегда)</div>
+          <div><strong>Причина:</strong> ${escapeHtml(s?.reason || "Не указана")}</div>
+          <div><strong>Апелляция:</strong> доступна (при одобрении аккаунт разблокируется)</div>
+        `;
+      } else if (s && (s.expiresAt || 0) > Date.now()) {
+        const expStr = new Date(s.expiresAt).toLocaleString("ru-RU");
+        const r = s.restrictions || {};
+        targetStatusBadge.className = "badge warn";
+        targetStatusBadge.textContent = s.label || "Ограничения";
+        sanctionSummaryText.innerHTML = `
+          <div><strong>Тип:</strong> ${escapeHtml(s.label || s.type)} (до ${escapeHtml(expStr)})</div>
+          <div><strong>Причина:</strong> ${escapeHtml(s.reason || "Не указана")}</div>
+          <div><strong>Публикации/видео:</strong> ${r.canPublish && r.canUploadVideo ? "разрешены" : "запрещены до конца срока"}</div>
+          <div><strong>Комментарии:</strong> ${r.canComment ? "разрешены" : `заблокированы на ${s.type === "ban_notice" ? 7 : 3} дн. (чтение доступно)`}</div>
+          <div><strong>ЛС:</strong> ${r.canUseDm ? "разрешены" : `заблокированы на ${s.type === "ban_notice" ? 14 : 1} дн.`}</div>
+        `;
+      } else {
+        targetStatusBadge.className = "badge ok";
+        targetStatusBadge.textContent = "Активен";
+        sanctionSummaryText.textContent = "Нет активных страйков или блокировок.";
+      }
+    }
+
+    function renderUserContent() {
+      const combined = [...postsArr, ...videosArr].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      userPostsCount.textContent = combined.length;
+
+      if (combined.length === 0) {
+        userPostsList.innerHTML = `<div class="muted">У пользователя пока нет публикаций или видео.</div>`;
+        return;
+      }
+
+      userPostsList.innerHTML = combined.map((item) => {
+        const kindLabel = item.kind === "videos" ? "Видео" : "Публикация";
+        const status = item.moderationStatus || "pending";
+        const badge = status === "approved"
+          ? `<span class="badge ok">Одобрено</span>`
+          : status === "blocked"
+            ? `<span class="badge danger">Заблокировано</span>`
+            : `<span class="badge">На проверке</span>`;
+        const media = item.videoUrl
+          ? `<video class="media-preview" src="${escapeHtml(item.videoUrl)}" controls preload="metadata"></video>`
+          : item.imageUrl || item.url
+            ? `<img class="media-preview" src="${escapeHtml(item.imageUrl || item.url)}" alt="" />`
+            : "";
+
+        return `
+          <div class="sub-card">
+            <div class="actions-row" style="justify-content:space-between;">
+              <div><span class="badge">${kindLabel}</span> ${badge}</div>
+              <span class="muted">ID: ${escapeHtml(item.id)}</span>
+            </div>
+            <div style="font-size:14px;">${escapeHtml(item.title || item.text || item.description || "Без текста")}</div>
+            ${media}
+            ${item.blockReason ? `<div class="msg-err">Причина блокировки: ${escapeHtml(item.blockReason)}</div>` : ""}
+            <div class="actions-row">
+              <button class="btn btn-ok" type="button" data-post-action="approve" data-kind="${item.kind}" data-id="${escapeHtml(item.id)}">Одобрить</button>
+              <button class="btn btn-danger" type="button" data-post-action="block" data-kind="${item.kind}" data-id="${escapeHtml(item.id)}">Заблокировать</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderUserAppeals(appealsObj) {
+      const list = Object.entries(appealsObj || {}).map(([id, ap]) => ({ id, ...ap }));
+      userAppealsCount.textContent = list.length;
+
+      if (list.length === 0) {
+        userAppealsList.innerHTML = `<div class="muted">Апелляций от этого пользователя нет.</div>`;
+        return;
+      }
+
+      userAppealsList.innerHTML = list.map((ap) => {
+        const st = ap.status || "pending";
+        const badge = st === "approved"
+          ? `<span class="badge ok">Одобрена</span>`
+          : st === "rejected"
+            ? `<span class="badge danger">Отклонена</span>`
+            : `<span class="badge warn">На рассмотрении</span>`;
+
+        return `
+          <div class="sub-card">
+            <div class="actions-row" style="justify-content:space-between;">
+              ${badge}
+              <span class="muted">ID: ${escapeHtml(ap.id)}</span>
+            </div>
+            <div style="font-size:14px;">${escapeHtml(ap.text || ap.reason || "Текст апелляции отсутствует")}</div>
+            ${ap.decisionReason ? `<div class="muted">Решение модератора: ${escapeHtml(ap.decisionReason)}</div>` : ""}
+            <div class="actions-row">
+              <button class="btn btn-ok" type="button" data-appeal-action="approve" data-id="${escapeHtml(ap.id)}">Одобрить и разблокировать</button>
+              <button class="btn btn-danger" type="button" data-appeal-action="reject" data-id="${escapeHtml(ap.id)}">Не одобрять</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    applySanctionBtn.addEventListener("click", async () => {
+      sanctionErr.textContent = "";
+      sanctionOk.textContent = "";
+
+      if (!staffUser || !targetUid) return;
+      const reason = sanctionReasonInput.value.trim();
+      if (!reason) {
+        sanctionErr.textContent = "Ошибка: укажите обязательную причину. Без причины выдать страйк или заблокировать аккаунт нельзя.";
+        sanctionReasonInput.focus();
+        return;
+      }
+
+      try {
+        const payload = buildSanctionPayload(sanctionTypeSelect.value, reason, staffUser.uid);
+        await update(ref(db, `users/${targetUid}`), {
+          ...payload,
+          moderatedAt: serverTimestamp()
+        });
+        sanctionReasonInput.value = "";
+        massProhibitedCheckbox.checked = false;
+        sanctionOk.textContent = "Санкция успешно применена и сохранена в базе.";
+      } catch (err) {
+        sanctionErr.textContent = "Ошибка сохранения: " + (err.message || err.code);
+      }
+    });
+
+    clearSanctionsBtn.addEventListener("click", async () => {
+      sanctionErr.textContent = "";
+      sanctionOk.textContent = "";
+      if (!staffUser || !targetUid) return;
+      try {
+        await update(ref(db, `users/${targetUid}`), {
+          isBanned: false,
+          sanction: null,
+          unbannedAt: serverTimestamp(),
+          unbannedBy: staffUser.uid
+        });
+        sanctionOk.textContent = "Ограничения сняты, аккаунт разблокирован.";
+      } catch (err) {
+        sanctionErr.textContent = "Ошибка: " + (err.message || err.code);
+      }
+    });
+
+    document.addEventListener("click", async (e) => {
+      const postBtn = e.target.closest("[data-post-action]");
+      if (postBtn && staffUser && targetUid) {
+        const act = postBtn.dataset.postAction;
+        const kind = postBtn.dataset.kind;
+        const id = postBtn.dataset.id;
+
+        if (act === "approve") {
+          await update(ref(db, `${kind}/${targetUid}/${id}`), {
+            moderationStatus: "approved",
+            blockReason: null,
+            moderatedBy: staffUser.uid,
+            moderatedAt: serverTimestamp()
+          });
+        } else if (act === "block") {
+          openReasonModal({
+            title: "Заблокировать публикацию/видео",
+            desc: "Укажите обязательную причину блокировки.",
+            onConfirm: async (reason) => {
+              await update(ref(db, `${kind}/${targetUid}/${id}`), {
+                moderationStatus: "blocked",
+                blockReason: reason,
+                moderatedBy: staffUser.uid,
+                moderatedAt: serverTimestamp()
+              });
+            }
+          });
+        }
+        return;
+      }
+
+      const appealBtn = e.target.closest("[data-appeal-action]");
+      if (appealBtn && staffUser && targetUid) {
+        const act = appealBtn.dataset.appealAction;
+        const id = appealBtn.dataset.id;
+
+        if (act === "approve") {
+          await update(ref(db, `appeals/${targetUid}/${id}`), {
+            status: "approved",
+            decisionReason: "Апелляция одобрена, блокировка снята.",
+            reviewedBy: staffUser.uid,
+            reviewedAt: serverTimestamp()
+          });
+          await update(ref(db, `users/${targetUid}`), {
+            isBanned: false,
+            sanction: null,
+            unbannedAt: serverTimestamp(),
+            unbannedBy: staffUser.uid
+          });
+        } else if (act === "reject") {
+          openReasonModal({
+            title: "Отклонить апелляцию",
+            desc: "Укажите обязательную причину отказа.",
+            onConfirm: async (reason) => {
+              await update(ref(db, `appeals/${targetUid}/${id}`), {
+                status: "rejected",
+                decisionReason: reason,
+                reviewedBy: staffUser.uid,
+                reviewedAt: serverTimestamp()
+              });
+            }
+          });
+        }
+      }
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        window.location.replace("./index.html");
+        return;
+      }
+
+      const role = resolveStaffRole(user.email);
+      let verifiedSession = null;
+      try {
+        verifiedSession = JSON.parse(sessionStorage.getItem("sovva_staff_verified") || "null");
+      } catch (_) {}
+
+      if (!role || user.emailVerified !== true || !verifiedSession || verifiedSession.uid !== user.uid) {
+        sessionStorage.removeItem("sovva_staff_verified");
+        await signOut(auth);
+        window.location.replace("./index.html");
+        return;
+      }
+
+      staffUser = user;
+      staffRoleBadge.textContent = role === "owner" ? "Владелец" : "Админ";
+
+      if (!targetUid) {
+        targetName.textContent = "Не указан UID пользователя (?uid=...)";
+        return;
+      }
+
+      onValue(ref(db, `users/${targetUid}`), (snap) => {
+        renderTargetProfile(snap.exists() ? snap.val() : null);
+      });
+
+      onValue(ref(db, `posts/${targetUid}`), (snap) => {
+        const val = snap.exists() ? snap.val() : {};
+        postsArr = Object.entries(val).map(([id, item]) => ({ id, kind: "posts", ...item }));
+        renderUserContent();
+      });
+
+      onValue(ref(db, `videos/${targetUid}`), (snap) => {
+        const val = snap.exists() ? snap.val() : {};
+        videosArr = Object.entries(val).map(([id, item]) => ({ id, kind: "videos", ...item }));
+        renderUserContent();
+      });
+
+      onValue(ref(db, `appeals/${targetUid}`), (snap) => {
+        renderUserAppeals(snap.exists() ? snap.val() : {});
+      });
+    });
+  </script>
+</body>
+</html>
