@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Sovva (Для админов) — Мой профиль</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #57606a;
+      --border: #d0d7de;
+      --input-bg: #ffffff;
+      --btn-bg: #111827;
+      --btn-text: #ffffff;
+      --danger: #cf222e;
+      --ok: #1a7f37;
+      --badge-bg: #eef2f6;
+      --backdrop: rgba(0, 0, 0, 0.5);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0d1117;
+        --card: #161b22;
+        --text: #f0f6fc;
+        --muted: #8b949e;
+        --border: #30363d;
+        --input-bg: #0d1117;
+        --btn-bg: #f0f6fc;
+        --btn-text: #0d1117;
+        --danger: #f85149;
+        --ok: #3fb950;
+        --badge-bg: #21262d;
+        --backdrop: rgba(0, 0, 0, 0.7);
+      }
+    }
+    * { box-sizing: border-box; }
+    body, input, button {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    body {
+      margin: 0;
+      padding: 16px;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .container {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .topbar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .profile-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--badge-bg);
+      border: 1px solid var(--border);
+    }
+    .section-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .muted {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+      margin: 0;
+    }
+    .input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 14px;
+    }
+    .btn {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-primary { background: var(--btn-bg); color: var(--btn-text); border-color: var(--btn-bg); }
+    .btn-secondary { background: transparent; color: var(--text); }
+    .btn-danger { background: transparent; color: var(--danger); border-color: var(--danger); }
+    .btn-danger-fill { background: var(--danger); color: #ffffff; border-color: var(--danger); }
+    .msg-ok { color: var(--ok); font-size: 13px; min-height: 18px; }
+    .msg-err { color: var(--danger); font-size: 13px; min-height: 18px; }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: var(--backdrop);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 400px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal-row {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+    .modal-row .btn { width: auto; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <a href="./feed.html" class="btn btn-secondary" style="width:auto; padding:8px 12px; font-size:13px;">← В ленту</a>
+      <span id="roleTopBadge" class="badge">Сотрудник</span>
+    </header>
+
+    <section class="card">
+      <div class="profile-head">
+        <img id="avatarImg" class="avatar" src="" alt="" style="display:none;" />
+        <div id="avatarFallback" class="avatar">S</div>
+        <div style="min-width:0;">
+          <h1 id="staffName" style="margin:0; font-size:19px;">Профиль</h1>
+          <div id="staffEmail" class="muted" style="margin-top:2px; word-break:break-all;"></div>
+          <div id="staffUid" class="muted" style="margin-top:2px; font-size:12px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 id="passwordTitle" class="section-title">Установить или изменить пароль</h2>
+      <p class="muted">Этот пароль используется для дополнительной защиты входа в панель администраторов/владельца.</p>
+      <input id="newPasswordInput" class="input" type="password" autocomplete="new-password" placeholder="Новый пароль" />
+      <input id="confirmPasswordInput" class="input" type="password" autocomplete="new-password" placeholder="Повторите новый пароль" />
+      <button id="savePasswordBtn" class="btn btn-primary" type="button">Сохранить пароль</button>
+      <div id="passOk" class="msg-ok"></div>
+      <div id="passErr" class="msg-err"></div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">Сеанс и аккаунт</h2>
+      <button id="logoutBtn" class="btn btn-secondary" type="button">Выйти с аккаунта</button>
+      <button id="openDeleteModalBtn" class="btn btn-danger" type="button">Удалить аккаунт</button>
+      <div id="accErr" class="msg-err"></div>
+    </section>
+  </div>
+
+  <!-- Модальное окно подтверждения удаления аккаунта -->
+  <div id="deleteModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h3 style="margin:0; font-size:17px; color:var(--danger);">Удаление аккаунта</h3>
+      <p class="muted">
+        Это действие удалит ваш профиль и данные сеансов в Sovva. Для подтверждения введите слово <strong>УДАЛИТЬ</strong>:
+      </p>
+      <input id="deleteConfirmInput" class="input" type="text" placeholder="Введите УДАЛИТЬ" />
+      <div id="deleteModalErr" class="msg-err"></div>
+      <div class="modal-row">
+        <button id="cancelDeleteBtn" class="btn btn-secondary" type="button">Отмена</button>
+        <button id="confirmDeleteBtn" class="btn btn-danger-fill" type="button">Удалить навсегда</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signOut,
+      deleteUser
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    import {
+      getDatabase,
+      ref,
+      get,
+      update,
+      remove,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCzok_zQsToh-OzGUBCK4Omx8IELOU9CC4",
+      authDomain: "sovva-e2c64.firebaseapp.com",
+      databaseURL: "https://sovva-e2c64-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "sovva-e2c64",
+      storageBucket: "sovva-e2c64.firebasestorage.app",
+      messagingSenderId: "71366651741",
+      appId: "1:71366651741:web:7d26107a41f0291f1f82b4"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    const OWNER_EMAIL = "dundanqwerty@gmail.com";
+    const ADMIN_EMAIL = "dundandanlimon@gmail.com";
+
+    const roleTopBadge = document.getElementById("roleTopBadge");
+    const avatarImg = document.getElementById("avatarImg");
+    const avatarFallback = document.getElementById("avatarFallback");
+    const staffName = document.getElementById("staffName");
+    const staffEmail = document.getElementById("staffEmail");
+    const staffUid = document.getElementById("staffUid");
+
+    const passwordTitle = document.getElementById("passwordTitle");
+    const newPasswordInput = document.getElementById("newPasswordInput");
+    const confirmPasswordInput = document.getElementById("confirmPasswordInput");
+    const savePasswordBtn = document.getElementById("savePasswordBtn");
+    const passOk = document.getElementById("passOk");
+    const passErr = document.getElementById("passErr");
+
+    const logoutBtn = document.getElementById("logoutBtn");
+    const openDeleteModalBtn = document.getElementById("openDeleteModalBtn");
+    const accErr = document.getElementById("accErr");
+
+    const deleteModalBackdrop = document.getElementById("deleteModalBackdrop");
+    const deleteConfirmInput = document.getElementById("deleteConfirmInput");
+    const deleteModalErr = document.getElementById("deleteModalErr");
+    const cancelDeleteBtn = document.getElementById("cancelDeleteBtn");
+    const confirmDeleteBtn = document.getElementById("confirmDeleteBtn");
+
+    let currentUser = null;
+
+    function resolveStaffRole(email) {
+      const normalized = (email || "").trim().toLowerCase();
+      if (normalized === OWNER_EMAIL) return "owner";
+      if (normalized === ADMIN_EMAIL) return "admin";
+      return null;
+    }
+
+    async function hashPassword(pw) {
+      const encoder = new TextEncoder();
+      const data = encoder.encode(pw);
+      const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(hashBuffer))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        window.location.replace("./index.html");
+        return;
+      }
+
+      const role = resolveStaffRole(user.email);
+      let verifiedSession = null;
+      try {
+        verifiedSession = JSON.parse(sessionStorage.getItem("sovva_staff_verified") || "null");
+      } catch (_) {}
+
+      if (!role || user.emailVerified !== true || !verifiedSession || verifiedSession.uid !== user.uid) {
+        sessionStorage.removeItem("sovva_staff_verified");
+        await signOut(auth);
+        window.location.replace("./index.html");
+        return;
+      }
+
+      currentUser = user;
+      roleTopBadge.textContent = role === "owner" ? "Владелец" : "Админ";
+
+      const snap = await get(ref(db, `users/${user.uid}`));
+      const profile = snap.exists() ? snap.val() : {};
+
+      const displayName = `${profile.firstName || user.displayName || "Сотрудник"} ${profile.lastName || ""}`.trim();
+      staffName.textContent = displayName;
+      staffEmail.textContent = user.email || "";
+      staffUid.textContent = `UID: ${user.uid}`;
+      passwordTitle.textContent = profile.hasPassword ? "Изменить пароль" : "Установить пароль";
+
+      const photo = profile.photo || user.photoURL || "";
+      if (photo) {
+        avatarImg.src = photo;
+        avatarImg.style.display = "block";
+        avatarFallback.style.display = "none";
+      } else {
+        avatarImg.style.display = "none";
+        avatarFallback.style.display = "flex";
+        avatarFallback.textContent = displayName.charAt(0).toUpperCase() || "S";
+      }
+    });
+
+    savePasswordBtn.addEventListener("click", async () => {
+      passOk.textContent = "";
+      passErr.textContent = "";
+
+      if (!currentUser) return;
+      const pw = newPasswordInput.value;
+      const pw2 = confirmPasswordInput.value;
+
+      if (!pw) {
+        passErr.textContent = "Введите пароль.";
+        return;
+      }
+      if (pw !== pw2) {
+        passErr.textContent = "Пароли не совпадают.";
+        return;
+      }
+
+      try {
+        const hash = await hashPassword(pw);
+        await update(ref(db, `users/${currentUser.uid}`), {
+          hasPassword: true,
+          passwordHash: hash,
+          updatedAt: serverTimestamp()
+        });
+        newPasswordInput.value = "";
+        confirmPasswordInput.value = "";
+        passwordTitle.textContent = "Изменить пароль";
+        passOk.textContent = "Пароль успешно сохранён.";
+      } catch (err) {
+        passErr.textContent = "Ошибка сохранения пароля: " + (err.message || err.code);
+      }
+    });
+
+    logoutBtn.addEventListener("click", async () => {
+      sessionStorage.removeItem("sovva_staff_verified");
+      sessionStorage.removeItem("sovva_profile_cache");
+      await signOut(auth);
+      window.location.replace("./index.html");
+    });
+
+    openDeleteModalBtn.addEventListener("click", () => {
+      accErr.textContent = "";
+      deleteModalErr.textContent = "";
+      deleteConfirmInput.value = "";
+      deleteModalBackdrop.classList.add("open");
+      deleteConfirmInput.focus();
+    });
+
+    cancelDeleteBtn.addEventListener("click", () => {
+      deleteModalBackdrop.classList.remove("open");
+    });
+
+    confirmDeleteBtn.addEventListener("click", async () => {
+      deleteModalErr.textContent = "";
+      if (!currentUser) return;
+
+      if (deleteConfirmInput.value.trim() !== "УДАЛИТЬ") {
+        deleteModalErr.textContent = "Введите слово УДАЛИТЬ заглавными буквами.";
+        return;
+      }
+
+      try {
+        const uid = currentUser.uid;
+        await remove(ref(db, `sessions/${uid}`)).catch(() => {});
+        await remove(ref(db, `online/${uid}`)).catch(() => {});
+        await remove(ref(db, `users/${uid}`)).catch(() => {});
+        await deleteUser(currentUser);
+        sessionStorage.removeItem("sovva_staff_verified");
+        sessionStorage.removeItem("sovva_profile_cache");
+        window.location.replace("./index.html");
+      } catch (err) {
+        if (err?.code === "auth/requires-recent-login") {
+          deleteModalErr.textContent = "Для удаления аккаунта требуется свежий вход. Выйдите из аккаунта, войдите заново и повторите.";
+        } else {
+          deleteModalErr.textContent = "Ошибка удаления: " + (err.message || err.code);
+        }
+      }
+    });
+  </script>
+</body>
+</html>
