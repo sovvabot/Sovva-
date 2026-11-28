@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Sovva (Для админов) — Лента модерации</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #57606a;
+      --border: #d0d7de;
+      --input-bg: #ffffff;
+      --btn-bg: #111827;
+      --btn-text: #ffffff;
+      --danger: #cf222e;
+      --ok: #1a7f37;
+      --warn: #9a6700;
+      --badge-bg: #eef2f6;
+      --backdrop: rgba(0, 0, 0, 0.5);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0d1117;
+        --card: #161b22;
+        --text: #f0f6fc;
+        --muted: #8b949e;
+        --border: #30363d;
+        --input-bg: #0d1117;
+        --btn-bg: #f0f6fc;
+        --btn-text: #0d1117;
+        --danger: #f85149;
+        --ok: #3fb950;
+        --warn: #d29922;
+        --badge-bg: #21262d;
+        --backdrop: rgba(0, 0, 0, 0.7);
+      }
+    }
+    * { box-sizing: border-box; }
+    body, input, textarea, select, button {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    body {
+      margin: 0;
+      padding: 16px;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .container {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .topbar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--badge-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .badge.ok { color: var(--ok); border-color: var(--ok); }
+    .badge.warn { color: var(--warn); border-color: var(--warn); }
+    .badge.danger { color: var(--danger); border-color: var(--danger); }
+
+    .nav-btn {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 6px;
+    }
+    .tab-btn {
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--btn-bg);
+      color: var(--btn-text);
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .item-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .item-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+    }
+    .item-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+      word-break: break-all;
+    }
+    .media-preview {
+      width: 100%;
+      max-height: 280px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .actions-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      border-color: var(--btn-bg);
+    }
+    .btn-ok {
+      background: transparent;
+      color: var(--ok);
+      border-color: var(--ok);
+    }
+    .btn-danger {
+      background: transparent;
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+    .btn-secondary {
+      background: transparent;
+      color: var(--text);
+    }
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--muted);
+      font-size: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    .hidden { display: none !important; }
+
+    /* Модальное окно ввода обязательной причины */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: var(--backdrop);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .textarea {
+      width: 100%;
+      min-height: 84px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 14px;
+      resize: vertical;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand-group">
+        <h1 class="brand-title">Sovva</h1>
+        <span class="badge">Для админов</span>
+        <span id="myRoleBadge" class="badge">Сотрудник</span>
+      </div>
+      <a href="./profile.html" class="nav-btn">Мой профиль</a>
+    </header>
+
+    <div class="tabs">
+      <button id="tabUsersBtn" class="tab-btn active" type="button">Аккаунты (<span id="usersCountLabel">0</span>)</button>
+      <button id="tabContentBtn" class="tab-btn" type="button">Публикации (<span id="contentCountLabel">0</span>)</button>
+      <button id="tabAppealsBtn" class="tab-btn" type="button">Апелляции (<span id="appealsCountLabel">0</span>)</button>
+    </div>
+
+    <input id="searchInput" class="search-box" type="search" placeholder="Поиск по имени, UID, почте или тексту публикации..." />
+
+    <section id="usersSection" class="list"></section>
+    <section id="contentSection" class="list hidden"></section>
+    <section id="appealsSection" class="list hidden"></section>
+  </div>
+
+  <!-- Модальное окно с обязательной причиной для блокировки контента / отклонения апелляции -->
+  <div id="reasonModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h2 id="reasonModalTitle" style="margin:0; font-size:17px;">Укажите причину</h2>
+      <p id="reasonModalDesc" style="margin:0; font-size:13px; color:var(--muted);">
+        Без указания причины действие выполнено не будет.
+      </p>
+      <textarea id="reasonInput" class="textarea" placeholder="Опишите нарушение или причину решения (обязательно)..."></textarea>
+      <div id="reasonError" style="font-size:13px; color:var(--danger); min-height:18px;"></div>
+      <div class="actions-row" style="justify-content:flex-end;">
+        <button id="cancelReasonBtn" class="btn btn-secondary" type="button">Отмена</button>
+        <button id="confirmReasonBtn" class="btn btn-danger" type="button">Подтвердить</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    import {
+      getDatabase,
+      ref,
+      get,
+      update,
+      onValue,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCzok_zQsToh-OzGUBCK4Omx8IELOU9CC4",
+      authDomain: "sovva-e2c64.firebaseapp.com",
+      databaseURL: "https://sovva-e2c64-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "sovva-e2c64",
+      storageBucket: "sovva-e2c64.firebasestorage.app",
+      messagingSenderId: "71366651741",
+      appId: "1:71366651741:web:7d26107a41f0291f1f82b4"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    const OWNER_EMAIL = "dundanqwerty@gmail.com";
+    const ADMIN_EMAIL = "dundandanlimon@gmail.com";
+
+    const myRoleBadge = document.getElementById("myRoleBadge");
+    const tabUsersBtn = document.getElementById("tabUsersBtn");
+    const tabContentBtn = document.getElementById("tabContentBtn");
+    const tabAppealsBtn = document.getElementById("tabAppealsBtn");
+    const usersCountLabel = document.getElementById("usersCountLabel");
+    const contentCountLabel = document.getElementById("contentCountLabel");
+    const appealsCountLabel = document.getElementById("appealsCountLabel");
+    const searchInput = document.getElementById("searchInput");
+
+    const usersSection = document.getElementById("usersSection");
+    const contentSection = document.getElementById("contentSection");
+    const appealsSection = document.getElementById("appealsSection");
+
+    const reasonModalBackdrop = document.getElementById("reasonModalBackdrop");
+    const reasonModalTitle = document.getElementById("reasonModalTitle");
+    const reasonModalDesc = document.getElementById("reasonModalDesc");
+    const reasonInput = document.getElementById("reasonInput");
+    const reasonError = document.getElementById("reasonError");
+    const cancelReasonBtn = document.getElementById("cancelReasonBtn");
+    const confirmReasonBtn = document.getElementById("confirmReasonBtn");
+
+    let staffUser = null;
+    let staffRole = null;
+    let activeTab = "users";
+    let usersMap = {};
+    let contentItems = [];
+    let appealItems = [];
+    let pendingReasonAction = null;
+
+    function resolveStaffRole(email) {
+      const normalized = (email || "").trim().toLowerCase();
+      if (normalized === OWNER_EMAIL) return "owner";
+      if (normalized === ADMIN_EMAIL) return "admin";
+      return null;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getSanctionBadge(user) {
+      const s = user?.sanction || {};
+      if (user?.isBanned || s.type === "account_ban") {
+        return `<span class="badge danger">Аккаунт заблокирован</span>`;
+      }
+      if (s.type === "ban_notice") {
+        return `<span class="badge danger">Уведомление о бане</span>`;
+      }
+      if (s.type === "first_strike") {
+        return `<span class="badge warn">Первый страйк</span>`;
+      }
+      if (s.type === "first_warning") {
+        return `<span class="badge warn">Первое предупреждение</span>`;
+      }
+      return `<span class="badge ok">Активен</span>`;
+    }
+
+    function openReasonModal({ title, desc, onConfirm }) {
+      reasonModalTitle.textContent = title;
+      reasonModalDesc.textContent = desc;
+      reasonInput.value = "";
+      reasonError.textContent = "";
+      pendingReasonAction = onConfirm;
+      reasonModalBackdrop.classList.add("open");
+      reasonInput.focus();
+    }
+
+    function closeReasonModal() {
+      reasonModalBackdrop.classList.remove("open");
+      pendingReasonAction = null;
+    }
+
+    cancelReasonBtn.addEventListener("click", closeReasonModal);
+    confirmReasonBtn.addEventListener("click", async () => {
+      const reason = reasonInput.value.trim();
+      if (!reason) {
+        reasonError.textContent = "Обязательно укажите причину — без причины действие запрещено.";
+        return;
+      }
+      if (pendingReasonAction) {
+        await pendingReasonAction(reason);
+      }
+      closeReasonModal();
+    });
+
+    function switchTab(tab) {
+      activeTab = tab;
+      tabUsersBtn.classList.toggle("active", tab === "users");
+      tabContentBtn.classList.toggle("active", tab === "content");
+      tabAppealsBtn.classList.toggle("active", tab === "appeals");
+
+      usersSection.classList.toggle("hidden", tab !== "users");
+      contentSection.classList.toggle("hidden", tab !== "content");
+      appealsSection.classList.toggle("hidden", tab !== "appeals");
+      renderActiveTab();
+    }
+
+    tabUsersBtn.addEventListener("click", () => switchTab("users"));
+    tabContentBtn.addEventListener("click", () => switchTab("content"));
+    tabAppealsBtn.addEventListener("click", () => switchTab("appeals"));
+    searchInput.addEventListener("input", renderActiveTab);
+
+    function renderUsers() {
+      const q = searchInput.value.trim().toLowerCase();
+      const entries = Object.entries(usersMap).filter(([uid, u]) => {
+        if (!u || typeof u !== "object") return false;
+        const fullName = `${u.firstName || ""} ${u.lastName || ""}`.toLowerCase();
+        return !q ||
+          uid.toLowerCase().includes(q) ||
+          fullName.includes(q) ||
+          (u.email || "").toLowerCase().includes(q);
+      });
+
+      usersCountLabel.textContent = Object.keys(usersMap).length;
+
+      if (entries.length === 0) {
+        usersSection.innerHTML = `<div class="empty-state">Аккаунты не найдены.</div>`;
+        return;
+      }
+
+      usersSection.innerHTML = entries.map(([uid, u]) => {
+        const name = escapeHtml(`${u.firstName || "Без имени"} ${u.lastName || ""}`.trim());
+        const roleTag = u.role === "owner"
+          ? `<span class="badge">Владелец</span>`
+          : u.role === "admin"
+            ? `<span class="badge">Админ</span>`
+            : "";
+        const avatarHtml = u.photo
+          ? `<img class="avatar" src="${escapeHtml(u.photo)}" alt="" />`
+          : `<div class="avatar">${escapeHtml((u.firstName || "S").charAt(0).toUpperCase())}</div>`;
+
+        return `
+          <div class="item-card">
+            <div class="row-between">
+              <div class="user-info">
+                ${avatarHtml}
+                <div style="min-width:0;">
+                  <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                    <h3 class="item-title">${name}</h3>
+                    ${roleTag}
+                    ${getSanctionBadge(u)}
+                  </div>
+                  <div class="item-sub">UID: ${escapeHtml(uid)}${u.email ? " • " + escapeHtml(u.email) : ""}</div>
+                </div>
+              </div>
+              <a href="./user.html?uid=${encodeURIComponent(uid)}" class="btn btn-primary" style="text-decoration:none;">
+                Открыть профиль
+              </a>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderContent() {
+      const q = searchInput.value.trim().toLowerCase();
+      const filtered = contentItems.filter((item) => {
+        if (!q) return true;
+        const author = usersMap[item.uid] || {};
+        const authorName = `${author.firstName || ""} ${author.lastName || ""}`.toLowerCase();
+        return (item.title || "").toLowerCase().includes(q) ||
+          (item.text || "").toLowerCase().includes(q) ||
+          (item.description || "").toLowerCase().includes(q) ||
+          authorName.includes(q) ||
+          item.uid.toLowerCase().includes(q);
+      });
+
+      contentCountLabel.textContent = contentItems.length;
+
+      if (filtered.length === 0) {
+        contentSection.innerHTML = `<div class="empty-state">Публикаций и видео пока нет.</div>`;
+        return;
+      }
+
+      contentSection.innerHTML = filtered.map((item) => {
+        const author = usersMap[item.uid] || {};
+        const authorName = escapeHtml(`${author.firstName || "Пользователь"} ${author.lastName || ""}`.trim());
+        const typeLabel = item.kind === "videos" ? "Видео" : "Публикация";
+        const bodyText = escapeHtml(item.title || item.text || item.description || "Без описания");
+
+        let statusBadge = `<span class="badge">На проверке</span>`;
+        if (item.moderationStatus === "approved") {
+          statusBadge = `<span class="badge ok">Одобрено</span>`;
+        } else if (item.moderationStatus === "blocked") {
+          statusBadge = `<span class="badge danger">Заблокировано</span>`;
+        }
+
+        const mediaHtml = item.videoUrl
+          ? `<video class="media-preview" src="${escapeHtml(item.videoUrl)}" controls preload="metadata"></video>`
+          : item.imageUrl || item.url
+            ? `<img class="media-preview" src="${escapeHtml(item.imageUrl || item.url)}" alt="" />`
+            : "";
+
+        const reasonNote = item.blockReason
+          ? `<div style="font-size:12px; color:var(--danger);">Причина блокировки: ${escapeHtml(item.blockReason)}</div>`
+          : "";
+
+        return `
+          <div class="item-card">
+            <div class="row-between">
+              <div>
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                  <span class="badge">${typeLabel}</span>
+                  ${statusBadge}
+                  <strong style="font-size:14px;">${authorName}</strong>
+                </div>
+                <div class="item-sub">UID автора: ${escapeHtml(item.uid)} • ID: ${escapeHtml(item.id)}</div>
+              </div>
+              <a href="./user.html?uid=${encodeURIComponent(item.uid)}" class="btn btn-secondary" style="text-decoration:none;">
+                Профиль автора
+              </a>
+            </div>
+
+            <div style="font-size:14px; line-height:1.45;">${bodyText}</div>
+            ${mediaHtml}
+            ${reasonNote}
+
+            <div class="actions-row">
+              <button class="btn btn-ok" type="button" data-action="approve-content" data-kind="${item.kind}" data-uid="${escapeHtml(item.uid)}" data-id="${escapeHtml(item.id)}">
+                Одобрить
+              </button>
+              <button class="btn btn-danger" type="button" data-action="block-content" data-kind="${item.kind}" data-uid="${escapeHtml(item.uid)}" data-id="${escapeHtml(item.id)}">
+                Заблокировать за нарушение
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderAppeals() {
+      const q = searchInput.value.trim().toLowerCase();
+      const filtered = appealItems.filter((ap) => {
+        if (!q) return true;
+        const author = usersMap[ap.uid] || {};
+        const name = `${author.firstName || ""} ${author.lastName || ""}`.toLowerCase();
+        return (ap.text || ap.reason || "").toLowerCase().includes(q) ||
+          name.includes(q) ||
+          ap.uid.toLowerCase().includes(q);
+      });
+
+            appealsCountLabel.textContent = appealItems.length;
+
+      if (filtered.length === 0) {
+        appealsSection.innerHTML = `<div class="empty-state">Апелляций на разблокировку пока нет.</div>`;
+        return;
+      }
+
+      appealsSection.innerHTML = filtered.map((ap) => {
+        const author = usersMap[ap.uid] || {};
+        const name = escapeHtml(`${author.firstName || "Пользователь"} ${author.lastName || ""}`.trim());
+        const status = ap.status || "pending";
+        const statusBadge = status === "approved"
+          ? `<span class="badge ok">Одобрена (разблокирован)</span>`
+          : status === "rejected"
+            ? `<span class="badge danger">Отклонена</span>`
+            : `<span class="badge warn">Ожидает решения</span>`;
+
+        const decisionNote = ap.decisionReason
+          ? `<div style="font-size:12px; color:var(--muted);">Комментарий модератора: ${escapeHtml(ap.decisionReason)}</div>`
+          : "";
+
+        return `
+          <div class="item-card">
+            <div class="row-between">
+              <div>
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                  <strong style="font-size:15px;">${name}</strong>
+                  ${statusBadge}
+                </div>
+                <div class="item-sub">UID: ${escapeHtml(ap.uid)}</div>
+              </div>
+              <a href="./user.html?uid=${encodeURIComponent(ap.uid)}" class="btn btn-secondary" style="text-decoration:none;">
+                Профиль
+              </a>
+            </div>
+
+            <div style="font-size:14px; line-height:1.45;">
+              ${escapeHtml(ap.text || ap.reason || "Текст апелляции не указан")}
+            </div>
+            ${decisionNote}
+
+            <div class="actions-row">
+              <button class="btn btn-ok" type="button" data-action="approve-appeal" data-uid="${escapeHtml(ap.uid)}" data-id="${escapeHtml(ap.id)}">
+                Одобрить и разблокировать
+              </button>
+              <button class="btn btn-danger" type="button" data-action="reject-appeal" data-uid="${escapeHtml(ap.uid)}" data-id="${escapeHtml(ap.id)}">
+                Не одобрять
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderActiveTab() {
+      if (activeTab === "users") renderUsers();
+      else if (activeTab === "content") renderContent();
+      else if (activeTab === "appeals") renderAppeals();
+    }
+
+    // Обработка кнопок модерации контента и апелляций
+    document.addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-action]");
+      if (!btn || !staffUser) return;
+
+      const action = btn.dataset.action;
+      const uid = btn.dataset.uid;
+      const id = btn.dataset.id;
+      const kind = btn.dataset.kind;
+
+      if (action === "approve-content") {
+        await update(ref(db, `${kind}/${uid}/${id}`), {
+          moderationStatus: "approved",
+          blockReason: null,
+          moderatedBy: staffUser.uid,
+          moderatedAt: serverTimestamp()
+        });
+      }
+
+      if (action === "block-content") {
+        openReasonModal({
+          title: "Заблокировать публикацию",
+          desc: "Укажите, какое правило нарушено. Без причины блокировка не применится.",
+          onConfirm: async (reason) => {
+            await update(ref(db, `${kind}/${uid}/${id}`), {
+              moderationStatus: "blocked",
+              blockReason: reason,
+              moderatedBy: staffUser.uid,
+              moderatedAt: serverTimestamp()
+            });
+          }
+        });
+      }
+
+      if (action === "approve-appeal") {
+        await update(ref(db, `appeals/${uid}/${id}`), {
+          status: "approved",
+          decisionReason: "Апелляция одобрена, блокировка снята.",
+          reviewedBy: staffUser.uid,
+          reviewedAt: serverTimestamp()
+        });
+        await update(ref(db, `users/${uid}`), {
+          isBanned: false,
+          sanction: null,
+          unbannedAt: serverTimestamp(),
+          unbannedBy: staffUser.uid
+        });
+      }
+
+      if (action === "reject-appeal") {
+        openReasonModal({
+          title: "Отклонить апелляцию",
+          desc: "Укажите обязательную причину отказа в разблокировке аккаунта.",
+          onConfirm: async (reason) => {
+            await update(ref(db, `appeals/${uid}/${id}`), {
+              status: "rejected",
+              decisionReason: reason,
+              reviewedBy: staffUser.uid,
+              reviewedAt: serverTimestamp()
+            });
+          }
+        });
+      }
+    });
+
+    function flattenByUser(rawMap, extraFields = {}) {
+      const list = [];
+      if (!rawMap || typeof rawMap !== "object") return list;
+      for (const [uid, userBucket] of Object.entries(rawMap)) {
+        if (!userBucket || typeof userBucket !== "object") continue;
+        for (const [id, entry] of Object.entries(userBucket)) {
+          if (!entry || typeof entry !== "object") continue;
+          list.push({ uid, id, ...extraFields, ...entry });
+        }
+      }
+      return list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        window.location.replace("./index.html");
+        return;
+      }
+
+      const role = resolveStaffRole(user.email);
+      let verifiedSession = null;
+      try {
+        verifiedSession = JSON.parse(sessionStorage.getItem("sovva_staff_verified") || "null");
+      } catch (_) {}
+
+      if (!role || user.emailVerified !== true || !verifiedSession || verifiedSession.uid !== user.uid) {
+        sessionStorage.removeItem("sovva_staff_verified");
+        await signOut(auth);
+        window.location.replace("./index.html");
+        return;
+      }
+
+      staffUser = user;
+      staffRole = role;
+      myRoleBadge.textContent = role === "owner" ? "Владелец" : "Админ";
+
+      let postsList = [];
+      let videosList = [];
+      const rebuildContent = () => {
+        contentItems = [...postsList, ...videosList].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        contentCountLabel.textContent = contentItems.length;
+        if (activeTab === "content") renderContent();
+      };
+
+      onValue(ref(db, "users"), (snap) => {
+        usersMap = snap.exists() ? snap.val() : {};
+        renderActiveTab();
+      });
+
+      onValue(ref(db, "posts"), (snap) => {
+        postsList = flattenByUser(snap.val(), { kind: "posts" });
+        rebuildContent();
+      });
+
+      onValue(ref(db, "videos"), (snap) => {
+        videosList = flattenByUser(snap.val(), { kind: "videos" });
+        rebuildContent();
+      });
+
+      onValue(ref(db, "appeals"), (snap) => {
+        appealItems = flattenByUser(snap.val());
+        appealsCountLabel.textContent = appealItems.length;
+        if (activeTab === "appeals") renderAppeals();
+      });
+    });
+  </script>
+</body>
+</html>
