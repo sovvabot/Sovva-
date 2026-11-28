@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Sovva (Для админов) — Вход</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #57606a;
+      --border: #d0d7de;
+      --input-bg: #ffffff;
+      --btn-bg: #111827;
+      --btn-text: #ffffff;
+      --danger: #cf222e;
+      --ok: #1a7f37;
+      --badge-bg: #eef2f6;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0d1117;
+        --card: #161b22;
+        --text: #f0f6fc;
+        --muted: #8b949e;
+        --border: #30363d;
+        --input-bg: #0d1117;
+        --btn-bg: #f0f6fc;
+        --btn-text: #0d1117;
+        --danger: #f85149;
+        --ok: #3fb950;
+        --badge-bg: #21262d;
+      }
+    }
+    * { box-sizing: border-box; }
+    body, input, button {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    body {
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .tag {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--badge-bg);
+      border: 1px solid var(--border);
+    }
+    .subtitle {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .staff-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 14px;
+    }
+    .btn {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      border-color: var(--btn-bg);
+    }
+    .btn-secondary {
+      background: transparent;
+      color: var(--text);
+    }
+    .msg-err {
+      font-size: 13px;
+      color: var(--danger);
+      min-height: 18px;
+      line-height: 1.4;
+    }
+    .msg-ok {
+      font-size: 13px;
+      color: var(--ok);
+      min-height: 18px;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="brand-row">
+      <h1 class="title">Sovva</h1>
+      <span class="tag">Для админов</span>
+    </div>
+
+    <!-- Шаг 1: Вход через Google -->
+    <div id="googleStep" style="display:flex; flex-direction:column; gap:14px;">
+      <p class="subtitle">
+        Доступ разрешён только владельцу и администраторам проекта. Посторонние аккаунты отклоняются автоматически.
+      </p>
+      <button id="googleLoginBtn" class="btn btn-primary" type="button">Войти через Google</button>
+    </div>
+
+    <!-- Шаг 2: Подтверждение пароля из основного аккаунта Sovva -->
+    <div id="passwordStep" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
+      <div class="staff-box">
+        <img id="staffAvatar" class="avatar" src="" alt="" style="display:none;" />
+        <div id="staffAvatarFallback" class="avatar">S</div>
+        <div style="min-width:0;">
+          <div id="staffName" style="font-weight:600; font-size:14px;">Сотрудник</div>
+          <div id="staffRoleLabel" style="font-size:12px; color:var(--muted);">Проверка доступа</div>
+        </div>
+      </div>
+
+      <p class="subtitle">
+        На вашем аккаунте установлен пароль. Введите его для входа в панель модерации:
+      </p>
+      <input id="adminPasswordInput" class="input" type="password" autocomplete="current-password" placeholder="Пароль от аккаунта Sovva" />
+      <button id="verifyPasswordBtn" class="btn btn-primary" type="button">Подтвердить и войти</button>
+      <button id="switchAccountBtn" class="btn btn-secondary" type="button">Выйти и сменить аккаунт</button>
+    </div>
+
+    <div id="statusErr" class="msg-err"></div>
+    <div id="statusOk" class="msg-ok"></div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    import {
+      getDatabase,
+      ref,
+      get,
+      update
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCzok_zQsToh-OzGUBCK4Omx8IELOU9CC4",
+      authDomain: "sovva-e2c64.firebaseapp.com",
+      databaseURL: "https://sovva-e2c64-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "sovva-e2c64",
+      storageBucket: "sovva-e2c64.firebasestorage.app",
+      messagingSenderId: "71366651741",
+      appId: "1:71366651741:web:7d26107a41f0291f1f82b4"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    const OWNER_EMAIL = "dundanqwerty@gmail.com";
+    const ADMIN_EMAIL = "dundandanlimon@gmail.com";
+
+    const googleStep = document.getElementById("googleStep");
+    const passwordStep = document.getElementById("passwordStep");
+    const googleLoginBtn = document.getElementById("googleLoginBtn");
+    const staffAvatar = document.getElementById("staffAvatar");
+    const staffAvatarFallback = document.getElementById("staffAvatarFallback");
+    const staffName = document.getElementById("staffName");
+    const staffRoleLabel = document.getElementById("staffRoleLabel");
+    const adminPasswordInput = document.getElementById("adminPasswordInput");
+    const verifyPasswordBtn = document.getElementById("verifyPasswordBtn");
+    const switchAccountBtn = document.getElementById("switchAccountBtn");
+    const statusErr = document.getElementById("statusErr");
+    const statusOk = document.getElementById("statusOk");
+
+    let pendingUser = null;
+    let pendingProfile = null;
+    let pendingRole = null;
+
+    function resolveStaffRole(email) {
+      const normalized = (email || "").trim().toLowerCase();
+      if (normalized === OWNER_EMAIL) return "owner";
+      if (normalized === ADMIN_EMAIL) return "admin";
+      return null;
+    }
+
+    async function hashPassword(pw) {
+      const encoder = new TextEncoder();
+      const data = encoder.encode(pw);
+      const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(hashBuffer))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
+    }
+
+    function completeStaffEntry(user, profile, role) {
+      sessionStorage.setItem("sovva_staff_verified", JSON.stringify({
+        uid: user.uid,
+        role,
+        email: user.email || "",
+        firstName: profile.firstName || user.displayName || "Сотрудник",
+        verifiedAt: Date.now()
+      }));
+      statusOk.textContent = "Доступ подтверждён. Переход в панель...";
+      window.location.replace("./feed.html");
+    }
+
+    googleLoginBtn.addEventListener("click", async () => {
+      statusErr.textContent = "";
+      statusOk.textContent = "";
+      try {
+        const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: "select_account" });
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        statusErr.textContent = "Ошибка входа: " + (err.message || err.code);
+      }
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        sessionStorage.removeItem("sovva_staff_verified");
+        googleStep.classList.remove("hidden");
+        passwordStep.classList.add("hidden");
+        return;
+      }
+
+      const role = resolveStaffRole(user.email);
+      if (!role || user.emailVerified !== true) {
+        sessionStorage.removeItem("sovva_staff_verified");
+        await signOut(auth);
+        statusErr.textContent = "Доступ запрещён: этот Google-аккаунт не является владельцем или администратором Sovva.";
+        return;
+      }
+
+      const snap = await get(ref(db, "users/" + user.uid));
+      const profile = snap.exists() ? snap.val() : null;
+
+      if (!profile || profile.registrationCompleted !== true) {
+        sessionStorage.removeItem("sovva_staff_verified");
+        await signOut(auth);
+        statusErr.textContent = "Сначала завершите регистрацию этого аккаунта в основном приложении Sovva.";
+        return;
+      }
+
+      if (profile.role !== role) {
+        await update(ref(db, "users/" + user.uid), {
+          role,
+          email: user.email || ""
+        }).catch(() => {});
+        profile.role = role;
+      }
+
+      // Если пароль в основном профиле НЕ установлен — пропускаем сразу после Google-проверки
+      if (!profile.hasPassword || !profile.passwordHash) {
+        completeStaffEntry(user, profile, role);
+        return;
+      }
+
+      // Если пароль установлен — показываем шаг подтверждения пароля
+      pendingUser = user;
+      pendingProfile = profile;
+      pendingRole = role;
+
+      const displayName = profile.firstName || user.displayName || "Сотрудник";
+      staffName.textContent = displayName;
+      staffRoleLabel.textContent = role === "owner" ? "Владелец Sovva" : "Администратор Sovva";
+
+      const photo = profile.photo || user.photoURL || "";
+      if (photo) {
+        staffAvatar.src = photo;
+        staffAvatar.style.display = "block";
+        staffAvatarFallback.style.display = "none";
+      } else {
+        staffAvatar.style.display = "none";
+        staffAvatarFallback.style.display = "flex";
+        staffAvatarFallback.textContent = displayName.charAt(0).toUpperCase() || "S";
+      }
+
+      googleStep.classList.add("hidden");
+      passwordStep.classList.remove("hidden");
+      adminPasswordInput.focus();
+    });
+
+    verifyPasswordBtn.addEventListener("click", async () => {
+      statusErr.textContent = "";
+      statusOk.textContent = "";
+
+      if (!pendingUser || !pendingProfile) return;
+      const entered = adminPasswordInput.value;
+      if (!entered) {
+        statusErr.textContent = "Введите пароль.";
+        return;
+      }
+
+      const enteredHash = await hashPassword(entered);
+      if (enteredHash !== pendingProfile.passwordHash) {
+        statusErr.textContent = "Неверный пароль. Доступ отклонён.";
+        return;
+      }
+
+      completeStaffEntry(pendingUser, pendingProfile, pendingRole);
+    });
+
+    adminPasswordInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") verifyPasswordBtn.click();
+    });
+
+    switchAccountBtn.addEventListener("click", async () => {
+      sessionStorage.removeItem("sovva_staff_verified");
+      pendingUser = null;
+      pendingProfile = null;
+      pendingRole = null;
+      adminPasswordInput.value = "";
+      statusErr.textContent = "";
+      statusOk.textContent = "";
+      await signOut(auth);
+    });
+  </script>
+</body>
+  </html>
+  
